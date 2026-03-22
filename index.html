@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIGC创意代理平台 - 为广告主打造的智能创意引擎</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6366F1',
+                        secondary: '#818CF8',
+                        cta: '#22C55E',
+                        background: '#EEF2FF',
+                        text: '#312E81',
+                        crown: '#F59E0B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { transition: all 0.15s ease; }
+        .step-line { background: linear-gradient(90deg, #6366F1 50%, #E5E7EB 50%); }
+        .creative-card:hover { transform: translateY(-2px); }
+        .skill-badge { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); }
+        .nav-item.active { background: rgba(99, 102, 241, 0.1); color: #6366F1; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #6366F1; }
+        .step-circle { transition: all 0.3s ease; }
+        .step-circle.active { background: #6366F1; color: white; border-color: #6366F1; }
+        .step-circle.completed { background: #22C55E; color: white; border-color: #22C55E; }
+        .hidden { display: none !important; }
+        .modal-overlay { background: rgba(0, 0, 0, 0.5); }
+    </style>
+</head>
+<body class="bg-background text-text font-sans min-h-screen">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-b border-gray-200 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-text">AIGC创意代理平台</h1>
+                        <p class="text-xs text-gray-500">智能创意引擎</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 rounded-lg hover:bg-gray-100 relative">
+                        <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100">
+                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-medium text-sm">A</div>
+                        <span class="text-sm font-medium">广告主</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Layout -->
+    <div class="pt-16 flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-gray-200 overflow-y-auto">
+            <div class="p-4 space-y-1">
+                <button onclick="switchTab('creative')" id="nav-creative" class="nav-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-50 cursor-pointer">
+                    <i data-lucide="wand-2" class="w-5 h-5"></i>
+                    <span class="font-medium">创意生成</span>
+                </button>
+                <button onclick="switchTab('skills')" id="nav-skills" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-50 cursor-pointer">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    <span class="font-medium">技能管理</span>
+                </button>
+                <button onclick="switchTab('knowledge')" id="nav-knowledge" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-50 cursor-pointer">
+                    <i data-lucide="library" class="w-5 h-5"></i>
+                    <span class="font-medium">知识库</span>
+                </button>
+            </div>
+            
+            <div class="p-4 border-t border-gray-200">
+                <div class="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-xl p-4">
+                    <p class="text-sm font-medium text-text mb-1">使用统计</p>
+                    <div class="flex items-end gap-2 mb-2">
+                        <span class="text-2xl font-bold text-primary">847</span>
+                        <span class="text-xs text-gray-500 mb-1">次生成</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-primary h-2 rounded-full" style="width: 68%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">本月剩余 153 次</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-6">
+            
+            <!-- Creative Generation Module -->
+            <div id="module-creative" class="module-content max-w-6xl mx-auto">
+                <!-- Progress Steps -->
+                <div class="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+                    <div class="flex items-center justify-between relative">
+                        <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0"></div>
+                        <div class="absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-500" id="progress-line" style="width: 0%"></div>
+                        
+                        <div class="relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(1)">
+                            <div class="step-circle active w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold border-2 border-primary" id="step-1-circle">1</div>
+                            <span class="mt-2 text-sm font-medium text-primary" id="step-1-text">需求理解</span>
+                        </div>
+                        <div class="relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(2)">
+                            <div class="step-circle w-10 h-10 rounded-full bg-white text-gray-400 flex items-center justify-center font-semibold border-2 border-gray-300" id="step-2-circle">2</div>
+                            <span class="mt-2 text-sm font-medium text-gray-500" id="step-2-text">灵感</span>
+                        </div>
+                        <div class="relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(3)">
+                            <div class="step-circle w-10 h-10 rounded-full bg-white text-gray-400 flex items-center justify-center font-semibold border-2 border-gray-300" id="step-3-circle">3</div>
+                            <span class="mt-2 text-sm font-medium text-gray-500" id="step-3-text">创意规划</span>
+                        </div>
+                        <div class="relative z-10 flex flex-col items-center cursor-pointer" onclick="goToStep(4)">
+                            <div class="step-circle w-10 h-10 rounded-full bg-white text-gray-400 flex items-center justify-center font-semibold border-2 border-gray-300" id="step-4-circle">4</div>
+                            <span class="mt-2 text-sm font-medium text-gray-500" id="step-4-text">内容制作</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Requirement Understanding -->
+                <div id="step-1" class="step-content">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
+                        <h2 class="text-xl font-bold text-text mb-6 flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="w-6 h-6 text-primary"></i>
+                            填写商品信息
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">商品名称</label>
+                                <input type="text" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary transition-colors" placeholder="输入商品名称">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">商品类目</label>
+                                <select class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary transition-colors">
+                                    <option>美妆护肤</option>
+                                    <option>食品饮料</option>
+                                    <option>数码家电</option>
+                                    <option>服装配饰</option>
+                                    <option>母婴用品</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">核心卖点</label>
+                                <textarea class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary transition-colors h-24" placeholder="描述商品的核心卖点和差异化优势..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">目标人群</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded">
+                                        <span class="text-sm">18-25岁</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded" checked>
+                                        <span class="text-sm">26-35岁</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded">
+                                        <span class="text-sm">36-45岁</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">推广目标</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-primary bg-primary/5 rounded-lg cursor-pointer">
+                                        <input type="radio" name="goal" class="w-4 h-4 text-primary" checked>
+                                        <span class="text-sm">品牌曝光</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="radio" name="goal" class="w-4 h-4 text-primary">
+                                        <span class="text-sm">转化成交</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="radio" name="goal" class="w-4 h-4 text-primary">
+                                        <span class="text-sm">种草引流</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-gray-200">
+                            <h3 class="text-sm font-medium text-gray-700 mb-3">上传商品图片</h3>
+                            <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-primary cursor-pointer transition-colors">
+                                <i data-lucide="upload-cloud" class="w-12 h-12 text-gray-400 mx-auto mb-3"></i>
+                                <p class="text-gray-600 font-medium">点击或拖拽上传图片</p>
+                                <p class="text-sm text-gray-400 mt-1">支持 JPG、PNG 格式，单张不超过 10MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-3">
+                        <button onclick="nextStep(2)" class="px-6 py-3 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 flex items-center gap-2 cursor-pointer">
+                            下一步：灵感挖掘
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Inspiration -->
+                <div id="step-2" class="step-content hidden">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
+                        <h2 class="text-xl font-bold text-text mb-2 flex items-center gap-2">
+                            <i data-lucide="search" class="w-6 h-6 text-primary"></i>
+                            搜索爆款参考
+                        </h2>
+                        <p class="text-gray-500 text-sm mb-6">基于您的商品信息，为您推荐相关爆款内容</p>
+
+                        <!-- Search Bar -->
+                        <div class="relative mb-6">
+                            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <input type="text" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-primary transition-all" placeholder="搜索关键词、博主、内容类型...">
+                        </div>
+
+                        <!-- Filter Tags -->
+                        <div class="flex gap-2 mb-6 flex-wrap">
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium">全部</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">护肤</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">彩妆</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">测评</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">教程</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">好物分享</button>
+                        </div>
+
+                        <!-- Results Grid -->
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="group border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-primary hover:shadow-md">
+                                <div class="aspect-video bg-gradient-to-br from-pink-100 to-purple-100 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center text-4xl">💄</div>
+                                    <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">02:34</div>
+                                    <div class="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">爆款</div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-text line-clamp-1">秋冬必备口红试色合集</h4>
+                                    <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>12.5w</span>
+                                        <i data-lucide="eye" class="w-4 h-4 ml-2"></i>
+                                        <span>89.2w</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-3">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-pink-400 to-purple-400"></div>
+                                        <span class="text-xs text-gray-600">美妆博主小美</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-primary hover:shadow-md">
+                                <div class="aspect-video bg-gradient-to-br from-blue-100 to-cyan-100 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center text-4xl">✨</div>
+                                    <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">01:58</div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-text line-clamp-1">学生党必看！平价护肤品推荐</h4>
+                                    <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>8.3w</span>
+                                        <i data-lucide="eye" class="w-4 h-4 ml-2"></i>
+                                        <span>56.7w</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-3">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400"></div>
+                                        <span class="text-xs text-gray-600">护肤达人Kitty</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-primary hover:shadow-md">
+                                <div class="aspect-video bg-gradient-to-br from-green-100 to-teal-100 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center text-4xl">🌿</div>
+                                    <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">03:12</div>
+                                    <div class="absolute top-2 left-2 bg-amber-500 text-white text-xs px-2 py-1 rounded-full">潜力</div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-text line-clamp-1">敏感肌护肤攻略｜成分党必看</h4>
+                                    <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>5.7w</span>
+                                        <i data-lucide="eye" class="w-4 h-4 ml-2"></i>
+                                        <span>42.1w</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-3">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-green-400 to-teal-400"></div>
+                                        <span class="text-xs text-gray-600">成分研究员</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-primary hover:shadow-md">
+                                <div class="aspect-video bg-gradient-to-br from-orange-100 to-red-100 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center text-4xl">🔥</div>
+                                    <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">04:05</div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-text line-clamp-1">早C晚A正确打开方式</h4>
+                                    <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>15.2w</span>
+                                        <i data-lucide="eye" class="w-4 h-4 ml-2"></i>
+                                        <span>102.5w</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-3">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-orange-400 to-red-400"></div>
+                                        <span class="text-xs text-gray-600">护肤实验室</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-primary hover:shadow-md">
+                                <div class="aspect-video bg-gradient-to-br from-purple-100 to-indigo-100 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center text-4xl">💜</div>
+                                    <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">02:47</div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-text line-clamp-1">油皮救星｜控油持妆一整天</h4>
+                                    <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>9.8w</span>
+                                        <i data-lucide="eye" class="w-4 h-4 ml-2"></i>
+                                        <span>73.4w</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-3">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 to-indigo-400"></div>
+                                        <span class="text-xs text-gray-600">美妆研究所</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:border-primary hover:shadow-md">
+                                <div class="aspect-video bg-gradient-to-br from-rose-100 to-pink-100 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex items-center justify-center text-4xl">🎀</div>
+                                    <div class="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">03:30</div>
+                                    <div class="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">爆款</div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-text line-clamp-1">新手化妆教程｜零基础入门</h4>
+                                    <div class="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>22.1w</span>
+                                        <i data-lucide="eye" class="w-4 h-4 ml-2"></i>
+                                        <span>156.8w</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-3">
+                                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-rose-400 to-pink-400"></div>
+                                        <span class="text-xs text-gray-600">新手美妆师</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selected References -->
+                        <div class="mt-6 pt-6 border-t border-gray-200">
+                            <h3 class="font-medium text-text mb-3">已选参考 <span class="text-primary">3</span>/5</h3>
+                            <div class="flex gap-3">
+                                <div class="w-20 h-20 rounded-lg bg-gradient-to-br from-pink-100 to-purple-100 relative">
+                                    <button class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                                <div class="w-20 h-20 rounded-lg bg-gradient-to-br from-blue-100 to-cyan-100 relative">
+                                    <button class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                                <div class="w-20 h-20 rounded-lg bg-gradient-to-br from-orange-100 to-red-100 relative">
+                                    <button class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between gap-3">
+                        <button onclick="goToStep(1)" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            上一步
+                        </button>
+                        <button onclick="nextStep(3)" class="px-6 py-3 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 flex items-center gap-2 cursor-pointer">
+                            下一步：创意规划
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Creative Planning -->
+                <div id="step-3" class="step-content hidden">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
+                        <h2 class="text-xl font-bold text-text mb-2 flex items-center gap-2">
+                            <i data-lucide="lightbulb" class="w-6 h-6 text-primary"></i>
+                            技能智能匹配
+                        </h2>
+                        <p class="text-gray-500 text-sm mb-6">基于您的需求，AI为您推荐以下创作技能</p>
+
+                        <!-- Recommended Skills -->
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <div class="border-2 border-primary rounded-xl p-4 relative bg-primary/5 cursor-pointer">
+                                <div class="absolute -top-3 left-4 px-2 py-1 bg-primary text-white text-xs rounded-full">推荐</div>
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+                                        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-text">爆款标题生成</h4>
+                                        <div class="flex items-center gap-1 text-xs text-gray-500">
+                                            <i data-lucide="crown" class="w-3 h-3 text-amber-500"></i>
+                                            <span>官方技能</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">基于爆款数据分析，生成高点击率的标题</p>
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-500">CTR: 8.5%</span>
+                                    <span class="text-gray-500">使用 12.3w 次</span>
+                                </div>
+                                <div class="mt-3 flex gap-2">
+                                    <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm font-medium">使用</button>
+                                </div>
+                            </div>
+
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary cursor-pointer transition-colors">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-pink-400 to-purple-400 rounded-lg flex items-center justify-center">
+                                        <i data-lucide="pen-tool" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-text">种草文案生成</h4>
+                                        <div class="flex items-center gap-1 text-xs text-gray-500">
+                                            <i data-lucide="crown" class="w-3 h-3 text-amber-500"></i>
+                                            <span>官方技能</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">生成自然、真实的种草分享文案</p>
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-500">CTR: 7.2%</span>
+                                    <span class="text-gray-500">使用 8.9w 次</span>
+                                </div>
+                                <div class="mt-3 flex gap-2">
+                                    <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm font-medium">使用</button>
+                                </div>
+                            </div>
+
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary cursor-pointer transition-colors">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-orange-400 to-red-400 rounded-lg flex items-center justify-center">
+                                        <i data-lucide="image" class="w-5 h-5 text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-text">图文排版优化</h4>
+                                        <div class="flex items-center gap-1 text-xs text-gray-500">
+                                            <i data-lucide="globe" class="w-3 h-3 text-green-500"></i>
+                                            <span>公开技能</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">优化图片布局和文字排版组合</p>
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-500">CTR: 6.8%</span>
+                                    <span class="text-gray-500">使用 5.2w 次</span>
+                                </div>
+                                <div class="mt-3 flex gap-2">
+                                    <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm font-medium">使用</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Script Outline -->
+                        <div class="border border-gray-200 rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-medium text-text">创意脚本大纲</h3>
+                                <button class="text-primary text-sm hover:underline">重新生成</button>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex gap-4">
+                                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-medium text-sm shrink-0">1</div>
+                                    <div>
+                                        <h4 class="font-medium text-text">开场 hook</h4>
+                                        <p class="text-sm text-gray-600 mt-1">秋冬换季，你的皮肤是不是又开始闹脾气了？</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-medium text-sm shrink-0">2</div>
+                                    <div>
+                                        <h4 class="font-medium text-text">问题共鸣</h4>
+                                        <p class="text-sm text-gray-600 mt-1">干燥、泛红、敏感，这些问题一直困扰着我...</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-medium text-sm shrink-0">3</div>
+                                    <div>
+                                        <h4 class="font-medium text-text">产品引入</h4>
+                                        <p class="text-sm text-gray-600 mt-1">直到我遇到了这款修护精华，真的绝了！</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-medium text-sm shrink-0">4</div>
+                                    <div>
+                                        <h4 class="font-medium text-text">使用展示</h4>
+                                        <p class="text-sm text-gray-600 mt-1">质地清爽，上脸秒吸收，肤感非常棒</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-medium text-sm shrink-0">5</div>
+                                    <div>
+                                        <h4 class="font-medium text-text">效果对比</h4>
+                                        <p class="text-sm text-gray-600 mt-1">使用7天前后的对比，效果真的看得见</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-medium text-sm shrink-0">6</div>
+                                    <div>
+                                        <h4 class="font-medium text-text">CTA</h4>
+                                        <p class="text-sm text-gray-600 mt-1">现在下单还有优惠，姐妹们冲！</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between gap-3">
+                        <button onclick="goToStep(2)" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            上一步
+                        </button>
+                        <button onclick="nextStep(4)" class="px-6 py-3 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 flex items-center gap-2 cursor-pointer">
+                            下一步：内容制作
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Content Production -->
+                <div id="step-4" class="step-content hidden">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
+                        <h2 class="text-xl font-bold text-text mb-2 flex items-center gap-2">
+                            <i data-lucide="file-image" class="w-6 h-6 text-primary"></i>
+                            批量图文生成预览
+                        </h2>
+                        <p class="text-gray-500 text-sm mb-6">基于前面的规划，为您生成以下内容</p>
+
+                        <!-- Generation Progress -->
+                        <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-medium text-text">生成进度</span>
+                                <span class="text-sm text-primary font-medium">4/4 已完成</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="flex-1 h-2 bg-primary rounded-full"></div>
+                                <div class="flex-1 h-2 bg-primary rounded-full"></div>
+                                <div class="flex-1 h-2 bg-primary rounded-full"></div>
+                                <div class="flex-1 h-2 bg-primary rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- Content Gallery -->
+                        <div class="grid grid-cols-2 gap-6">
+                            <!-- Content Card 1 -->
+                            <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                <div class="aspect-square bg-gradient-to-br from-rose-50 to-pink-50 p-6 flex items-center justify-center">
+                                    <div class="bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
+                                        <h3 class="font-bold text-lg mb-2 text-center">秋冬护肤救星来了✨</h3>
+                                        <p class="text-sm text-gray-600 mb-3">告别干燥泛红，这款精华真的绝了！</p>
+                                        <div class="aspect-video bg-gradient-to-br from-pink-200 to-purple-200 rounded-lg mb-3"></div>
+                                        <p class="text-xs text-gray-500">质地清爽，上脸秒吸收💧</p>
+                                        <p class="text-xs text-gray-500 mt-1">7天见证肌肤蜕变🌟</p>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-sm font-medium">版本 A</span>
+                                        <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">推荐</span>
+                                    </div>
+                                    <div class="flex gap-2 text-xs text-gray-500 mb-3">
+                                        <span>预计CTR: 8.2%</span>
+                                        <span>|</span>
+                                        <span>适合: 小红书</span>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="flex-1 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">编辑</button>
+                                        <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm">下载</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Content Card 2 -->
+                            <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                <div class="aspect-square bg-gradient-to-br from-blue-50 to-cyan-50 p-6 flex items-center justify-center">
+                                    <div class="bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
+                                        <div class="flex items-center gap-2 mb-3">
+                                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400"></div>
+                                            <div>
+                                                <p class="text-sm font-medium">护肤达人</p>
+                                                <p class="text-xs text-gray-500">敏感肌修护专家</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm mb-3">被追着问链接的修护精华！</p>
+                                        <div class="aspect-video bg-gradient-to-br from-cyan-200 to-blue-200 rounded-lg mb-3"></div>
+                                        <p class="text-xs text-gray-500">🔥成分党必看！详细成分解析</p>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-sm font-medium">版本 B</span>
+                                    </div>
+                                    <div class="flex gap-2 text-xs text-gray-500 mb-3">
+                                        <span>预计CTR: 7.8%</span>
+                                        <span>|</span>
+                                        <span>适合: 抖音</span>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="flex-1 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">编辑</button>
+                                        <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm">下载</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Content Card 3 -->
+                            <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                <div class="aspect-square bg-gradient-to-br from-amber-50 to-orange-50 p-6 flex items-center justify-center">
+                                    <div class="bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
+                                        <h3 class="font-bold text-lg mb-2 text-center">💰省钱攻略</h3>
+                                        <p class="text-sm text-gray-600 mb-3">学生党必备平价护肤方案</p>
+                                        <div class="aspect-video bg-gradient-to-br from-orange-200 to-amber-200 rounded-lg mb-3"></div>
+                                        <div class="flex items-center justify-between text-sm">
+                                            <span class="text-red-500 font-bold">限时优惠</span>
+                                            <span class="line-through text-gray-400">¥299</span>
+                                            <span class="text-orange-500 font-bold">¥199</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-sm font-medium">版本 C</span>
+                                    </div>
+                                    <div class="flex gap-2 text-xs text-gray-500 mb-3">
+                                        <span>预计CTR: 7.5%</span>
+                                        <span>|</span>
+                                        <span>适合: 快手</span>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="flex-1 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">编辑</button>
+                                        <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm">下载</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Content Card 4 -->
+                            <div class="border border-gray-200 rounded-xl overflow-hidden">
+                                <div class="aspect-square bg-gradient-to-br from-purple-50 to-indigo-50 p-6 flex items-center justify-center">
+                                    <div class="bg-white rounded-lg shadow-lg p-4 w-full max-w-sm">
+                                        <p class="text-sm mb-2">🧪科研级修护配方</p>
+                                        <h3 class="font-bold text-lg mb-3 text-center">实验室亲测有效</h3>
+                                        <div class="aspect-video bg-gradient-to-br from-purple-200 to-indigo-200 rounded-lg mb-3"></div>
+                                        <div class="flex items-center gap-2 text-xs">
+                                            <span class="px-2 py-1 bg-purple-100 text-purple-600 rounded">神经酰胺</span>
+                                            <span class="px-2 py-1 bg-indigo-100 text-indigo-600 rounded">透明质酸</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-sm font-medium">版本 D</span>
+                                    </div>
+                                    <div class="flex gap-2 text-xs text-gray-500 mb-3">
+                                        <span>预计CTR: 7.1%</span>
+                                        <span>|</span>
+                                        <span>适合: B站</span>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="flex-1 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">编辑</button>
+                                        <button class="flex-1 py-2 bg-primary text-white rounded-lg text-sm">下载</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Batch Actions -->
+                        <div class="mt-6 pt-6 border-t border-gray-200 flex justify-between items-center">
+                            <div class="flex items-center gap-4">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="w-4 h-4 text-primary rounded">
+                                    <span class="text-sm">全选</span>
+                                </label>
+                                <span class="text-sm text-gray-500">已选择 4 个内容</span>
+                            </div>
+                            <div class="flex gap-3">
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 flex items-center gap-2">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                    重新生成
+                                </button>
+                                <button class="px-6 py-2 bg-cta text-white rounded-lg text-sm font-medium hover:bg-cta/90 flex items-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    批量下载
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between gap-3">
+                        <button onclick="goToStep(3)" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            上一步
+                        </button>
+                        <button class="px-6 py-3 bg-cta text-white rounded-xl font-medium hover:bg-cta/90 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            完成并发布
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Management Module -->
+            <div id="module-skills" class="module-content max-w-6xl mx-auto hidden">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-text">技能管理</h2>
+                        <p class="text-gray-500 mt-1">管理您的创作技能和模板</p>
+                    </div>
+                    <button onclick="openSkillModal()" class="px-4 py-2 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        创建技能
+                    </button>
+                </div>
+
+                <!-- Skills Tabs -->
+                <div class="bg-white rounded-2xl shadow-sm mb-6">
+                    <div class="flex border-b border-gray-200">
+                        <button onclick="switchSkillTab('all')" id="skill-tab-all" class="skill-tab active px-6 py-4 text-sm font-medium border-b-2 border-primary text-primary">全部技能</button>
+                        <button onclick="switchSkillTab('my')" id="skill-tab-my" class="skill-tab px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">我的技能</button>
+                        <button onclick="switchSkillTab('favorites')" id="skill-tab-favorites" class="skill-tab px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">收藏</button>
+                        <button onclick="switchSkillTab('official')" id="skill-tab-official" class="skill-tab px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">官方推荐</button>
+                    </div>
+
+                    <!-- Search and Filter -->
+                    <div class="p-4 border-b border-gray-200">
+                        <div class="flex gap-4">
+                            <div class="flex-1 relative">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                <input type="text" class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:border-primary" placeholder="搜索技能名称、类型、标签...">
+                            </div>
+                            <select class="px-4 py-2 border border-gray-200 rounded-lg focus:border-primary">
+                                <option>按热度排序</option>
+                                <option>按CTR排序</option>
+                                <option>按时间排序</option>
+                            </select>
+                            <select class="px-4 py-2 border border-gray-200 rounded-lg focus:border-primary">
+                                <option>全部类型</option>
+                                <option>文案生成</option>
+                                <option>图片处理</option>
+                                <option>脚本创作</option>
+                                <option>数据分析</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Skills Grid -->
+                    <div class="p-6">
+                        <div class="grid grid-cols-4 gap-4">
+                            <!-- Skill Card 1 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                                        <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">爆款标题生成</h4>
+                                <p class="text-xs text-gray-500 mb-3">基于爆款数据分析生成高点击率标题</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        8.5% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        12.3w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">文案</span>
+                                    <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded">官方</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 2 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-pink-400 to-purple-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="pen-tool" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">种草文案生成</h4>
+                                <p class="text-xs text-gray-500 mb-3">生成自然真实的种草分享文案</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        7.2% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        8.9w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">文案</span>
+                                    <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded">官方</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 3 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-red-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="image" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="globe" class="w-4 h-4 text-green-500"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">图文排版优化</h4>
+                                <p class="text-xs text-gray-500 mb-3">优化图片布局和文字排版组合</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        6.8% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        5.2w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">图片</span>
+                                    <span class="text-xs px-2 py-1 bg-green-100 text-green-600 rounded">公开</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 4 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="video" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">视频脚本生成</h4>
+                                <p class="text-xs text-gray-500 mb-3">自动生成短视频脚本和分镜</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        9.1% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        15.6w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">脚本</span>
+                                    <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded">官方</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 5 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="bar-chart-2" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="lock" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">爆款数据分析</h4>
+                                <p class="text-xs text-gray-500 mb-3">分析同类目爆款内容数据特征</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        7.8% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        3.4w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">数据</span>
+                                    <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">私有</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 6 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-violet-400 to-purple-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="palette" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="globe" class="w-4 h-4 text-green-500"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">配色方案生成</h4>
+                                <p class="text-xs text-gray-500 mb-3">基于品牌色生成多种配色方案</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        6.5% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        2.8w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">设计</span>
+                                    <span class="text-xs px-2 py-1 bg-green-100 text-green-600 rounded">公开</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 7 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="mic" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">配音脚本生成</h4>
+                                <p class="text-xs text-gray-500 mb-3">生成适合配音的口播脚本</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        8.0% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        6.7w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">脚本</span>
+                                    <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded">官方</span>
+                                </div>
+                            </div>
+
+                            <!-- Skill Card 8 -->
+                            <div class="border border-gray-200 rounded-xl p-4 hover:border-primary hover:shadow-md cursor-pointer transition-all">
+                                <div class="flex items-start justify-between mb-3">
+                                    <div class="w-12 h-12 bg-gradient-to-br from-rose-400 to-pink-400 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="hash" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        <i data-lucide="lock" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <h4 class="font-medium text-text mb-1">标签生成器</h4>
+                                <p class="text-xs text-gray-500 mb-3">自动生成热门标签组合</p>
+                                <div class="flex items-center gap-4 text-xs text-gray-500 mb-3">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                        7.4% CTR
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                        4.1w
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="text-xs px-2 py-1 bg-gray-100 rounded">标签</span>
+                                    <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">私有</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="mt-6 flex items-center justify-center gap-2">
+                            <button class="p-2 border border-gray-200 rounded-lg hover:bg-gray-50"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                            <button class="px-3 py-2 bg-primary text-white rounded-lg">1</button>
+                            <button class="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">2</button>
+                            <button class="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">3</button>
+                            <span class="px-2">...</span>
+                            <button class="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50">8</button>
+                            <button class="p-2 border border-gray-200 rounded-lg hover:bg-gray-50"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Knowledge Base Module -->
+            <div id="module-knowledge" class="module-content max-w-6xl mx-auto hidden">
+                <h2 class="text-2xl font-bold text-text mb-6">知识库</h2>
+
+                <!-- Knowledge Base Cards -->
+                <div class="grid grid-cols-3 gap-6">
+                    <!-- Product Graph -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md cursor-pointer transition-all border border-gray-200 hover:border-primary">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="network" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-text mb-2">商品图谱</h3>
+                        <p class="text-sm text-gray-500 mb-4">构建商品知识图谱，关联相似商品、互补商品，挖掘市场机会点</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full bg-pink-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-blue-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-green-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs">+28</div>
+                            </div>
+                            <span class="text-sm text-gray-500">12,847 商品</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">最后更新: 2小时前</span>
+                            <button class="text-primary text-sm font-medium hover:underline">进入查看</button>
+                        </div>
+                    </div>
+
+                    <!-- Hit Content Library -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md cursor-pointer transition-all border border-gray-200 hover:border-primary">
+                        <div class="w-16 h-16 bg-gradient-to-br from-pink-400 to-rose-500 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="flame" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-text mb-2">爆款内容库</h3>
+                        <p class="text-sm text-gray-500 mb-4">收录全网爆款内容，分析爆款特征和创作规律，为创意提供参考</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full bg-red-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-orange-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-yellow-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs">+156</div>
+                            </div>
+                            <span class="text-sm text-gray-500">86,492 内容</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">实时更新中</span>
+                            <button class="text-primary text-sm font-medium hover:underline">进入查看</button>
+                        </div>
+                    </div>
+
+                    <!-- Brand Knowledge Base -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md cursor-pointer transition-all border border-gray-200 hover:border-primary">
+                        <div class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl flex items-center justify-center mb-4">
+                            <i data-lucide="building-2" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-text mb-2">品牌知识库</h3>
+                        <p class="text-sm text-gray-500 mb-4">品牌资产沉淀，包括品牌调性、视觉规范、历史创意等</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full bg-emerald-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-cyan-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-teal-400 border-2 border-white"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs">+12</div>
+                            </div>
+                            <span class="text-sm text-gray-500">2,156 文档</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">最后更新: 昨天</span>
+                            <button class="text-primary text-sm font-medium hover:underline">进入查看</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="mt-8 bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-text mb-4">最近更新</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i data-lucide="network" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-text">新增 156 个商品节点到商品图谱</p>
+                                <p class="text-sm text-gray-500">美妆护肤类目 • 护肤精华系列</p>
+                            </div>
+                            <span class="text-sm text-gray-500">2小时前</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
+                                <i data-lucide="flame" class="w-5 h-5 text-pink-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-text">收录 89 条新的爆款内容</p>
+                                <p class="text-sm text-gray-500">短视频 • 小红书种草类型</p>
+                            </div>
+                            <span class="text-sm text-gray-500">4小时前</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+                            <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                <i data-lucide="building-2" class="w-5 h-5 text-emerald-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-text">更新品牌视觉规范文档</p>
+                                <p class="text-sm text-gray-500">品牌知识库 • VI系统</p>
+                            </div>
+                            <span class="text-sm text-gray-500">昨天</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Skill Modal -->
+    <div id="skill-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeSkillModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden relative z-10">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <h2 class="text-xl font-bold text-text">创建新技能</h2>
+                    <button onclick="closeSkillModal()" class="p-2 hover:bg-gray-100 rounded-lg cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Steps -->
+                <div class="px-6 pt-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2">
+                            <div id="modal-step-1" class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-medium">1</div>
+                            <span class="text-sm font-medium text-primary">拆解爆款</span>
+                        </div>
+                        <div class="w-16 h-px bg-gray-200"></div>
+                        <div class="flex items-center gap-2">
+                            <div id="modal-step-2" class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-medium">2</div>
+                            <span class="text-sm text-gray-500" id="modal-step-2-text">拆解思路</span>
+                        </div>
+                        <div class="w-16 h-px bg-gray-200"></div>
+                        <div class="flex items-center gap-2">
+                            <div id="modal-step-3" class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-sm font-medium">3</div>
+                            <span class="text-sm text-gray-500" id="modal-step-3-text">抽象为技能</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="px-6 pb-6 overflow-y-auto max-h-[60vh]">
+                    <!-- Step 1: Select Hit Content -->
+                    <div id="modal-content-1" class="modal-step-content">
+                        <h3 class="font-medium text-text mb-4">选择要拆解的爆款内容</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-4 p-4 border-2 border-primary bg-primary/5 rounded-xl cursor-pointer">
+                                <div class="w-20 h-20 bg-gradient-to-br from-pink-100 to-purple-100 rounded-lg flex items-center justify-center text-2xl">💄</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-text">秋冬必备口红试色合集</h4>
+                                    <p class="text-sm text-gray-500 mt-1">美妆博主小美 • 89.2w 观看</p>
+                                    <div class="flex gap-2 mt-2">
+                                        <span class="text-xs px-2 py-1 bg-red-100 text-red-600 rounded">爆款</span>
+                                        <span class="text-xs px-2 py-1 bg-gray-100 rounded">美妆</span>
+                                    </div>
+                                </div>
+                                <i data-lucide="check-circle" class="w-6 h-6 text-primary"></i>
+                            </div>
+                            <div class="flex items-center gap-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-primary">
+                                <div class="w-20 h-20 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg flex items-center justify-center text-2xl">✨</div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-text">学生党必看！平价护肤品推荐</h4>
+                                    <p class="text-sm text-gray-500 mt-1">护肤达人Kitty • 56.7w 观看</p>
+                                    <div class="flex gap-2 mt-2">
+                                        <span class="text-xs px-2 py-1 bg-amber-100 text-amber-600 rounded">潜力</span>
+                                        <span class="text-xs px-2 py-1 bg-gray-100 rounded">护肤</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-4 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-primary">
+                                <div class="w-20 h-20 flex items-center justify-center">
+                                    <i data-lucide="plus" class="w-8 h-8 text-gray-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-text">添加其他爆款内容</h4>
+                                    <p class="text-sm text-gray-500 mt-1">支持链接、上传视频或直接搜索</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Analysis -->
+                    <div id="modal-content-2" class="modal-step-content hidden">
+                        <h3 class="font-medium text-text mb-4">爆款拆解分析</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <h4 class="font-medium text-text mb-3 flex items-center gap-2">
+                                    <i data-lucide="target" class="w-4 h-4 text-primary"></i>
+                                    内容结构分析
+                                </h4>
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">1</div>
+                                        <div class="flex-1 bg-white rounded-lg p-2 text-sm">开场：季节性话题引入</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">2</div>
+                                        <div class="flex-1 bg-white rounded-lg p-2 text-sm">痛点：唇部干燥、起皮问题</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">3</div>
+                                        <div class="flex-1 bg-white rounded-lg p-2 text-sm">解决方案：推荐试色产品</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">4</div>
+                                        <div class="flex-1 bg-white rounded-lg p-2 text-sm">展示：多色号试色对比</div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs">5</div>
+                                        <div class="flex-1 bg-white rounded-lg p-2 text-sm">CTA：购买链接+限时优惠</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <h4 class="font-medium text-text mb-3 flex items-center gap-2">
+                                    <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                                    爆款特征提炼
+                                </h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-white rounded-full text-sm border border-gray-200">🎯 痛点共鸣</span>
+                                    <span class="px-3 py-1 bg-white rounded-full text-sm border border-gray-200">🔥 热点话题</span>
+                                    <span class="px-3 py-1 bg-white rounded-full text-sm border border-gray-200">📊 对比测评</span>
+                                    <span class="px-3 py-1 bg-white rounded-full text-sm border border-gray-200">⏰ 限时 urgency</span>
+                                    <span class="px-3 py-1 bg-white rounded-full text-sm border border-gray-200">💰 价格锚定</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <h4 class="font-medium text-text mb-3 flex items-center gap-2">
+                                    <i data-lucide="message-circle" class="w-4 h-4 text-green-500"></i>
+                                    高互动话术
+                                </h4>
+                                <ul class="space-y-2 text-sm text-gray-600">
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i>
+                                        <span>"评论区告诉我你们最喜欢哪一支"</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i>
+                                        <span>"姐妹们记得三连支持哦"</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 shrink-0"></i>
+                                        <span>"点击链接有优惠，手慢无"</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Abstract to Skill -->
+                    <div id="modal-content-3" class="modal-step-content hidden">
+                        <h3 class="font-medium text-text mb-4">抽象为可复用技能</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">技能名称</label>
+                                <input type="text" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary" value="口红试色爆款脚本生成">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">技能描述</label>
+                                <textarea class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary h-20">基于爆款口红试色内容结构，生成包含痛点共鸣、产品展示、对比测评的完整脚本</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">适用类目</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-primary bg-primary/5 rounded-lg cursor-pointer">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded" checked>
+                                        <span class="text-sm">美妆护肤</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded">
+                                        <span class="text-sm">服饰穿搭</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded">
+                                        <span class="text-sm">食品饮料</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg cursor-pointer hover:border-primary">
+                                        <input type="checkbox" class="w-4 h-4 text-primary rounded">
+                                        <span class="text-sm">数码家电</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">可见性</label>
+                                <div class="flex gap-4">
+                                    <label class="flex-1 flex items-start gap-3 p-4 border-2 border-primary bg-primary/5 rounded-xl cursor-pointer">
+                                        <input type="radio" name="visibility" class="w-4 h-4 text-primary mt-0.5" checked>
+                                        <div>
+                                            <div class="font-medium text-text">公开</div>
+                                            <div class="text-xs text-gray-500 mt-1">所有人都可以使用此技能</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex-1 flex items-start gap-3 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-primary">
+                                        <input type="radio" name="visibility" class="w-4 h-4 text-primary mt-0.5">
+                                        <div>
+                                            <div class="font-medium text-text">私有</div>
+                                            <div class="text-xs text-gray-500 mt-1">仅自己可以使用此技能</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between p-6 border-t border-gray-200">
+                    <button id="modal-prev-btn" onclick="prevModalStep()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 hidden cursor-pointer">
+                        上一步
+                    </button>
+                    <div class="flex-1"></div>
+                    <button id="modal-next-btn" onclick="nextModalStep()" class="px-6 py-2 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 cursor-pointer">
+                        下一步
+                    </button>
+                    <button id="modal-create-btn" onclick="closeSkillModal()" class="px-6 py-2 bg-cta text-white rounded-xl font-medium hover:bg-cta/90 hidden cursor-pointer">
+                        创建技能
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Current step tracking
+        let currentStep = 1;
+        let currentModalStep = 1;
+
+        // Switch between main tabs
+        function switchTab(tab) {
+            // Hide all modules
+            document.querySelectorAll('.module-content').forEach(el => el.classList.add('hidden'));
+            // Show selected module
+            document.getElementById('module-' + tab).classList.remove('hidden');
+            
+            // Update nav styling
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-primary/10', 'text-primary');
+            });
+            document.getElementById('nav-' + tab).classList.add('active');
+        }
+
+        // Step navigation
+        function goToStep(step) {
+            if (step > currentStep) return;
+            
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+            // Show selected step
+            document.getElementById('step-' + step).classList.remove('hidden');
+            
+            updateStepIndicators(step);
+            currentStep = step;
+        }
+
+        function nextStep(step) {
+            // Hide current step
+            document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+            // Show next step
+            document.getElementById('step-' + step).classList.remove('hidden');
+            
+            updateStepIndicators(step);
+            currentStep = step;
+            
+            // Re-initialize icons for new content
+            lucide.createIcons();
+        }
+
+        function updateStepIndicators(activeStep) {
+            const progress = ((activeStep - 1) / 3) * 100;
+            document.getElementById('progress-line').style.width = progress + '%';
+            
+            for (let i = 1; i <= 4; i++) {
+                const circle = document.getElementById('step-' + i + '-circle');
+                const text = document.getElementById('step-' + i + '-text');
+                
+                if (i < activeStep) {
+                    circle.classList.remove('bg-white', 'text-gray-400', 'border-gray-300');
+                    circle.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                    circle.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+                    text.classList.remove('text-gray-500');
+                    text.classList.add('text-green-500');
+                } else if (i === activeStep) {
+                    circle.classList.remove('bg-white', 'text-gray-400', 'border-gray-300', 'bg-green-500', 'border-green-500');
+                    circle.classList.add('bg-primary', 'text-white', 'border-primary');
+                    circle.innerHTML = i;
+                    text.classList.remove('text-gray-500');
+                    text.classList.add('text-primary');
+                } else {
+                    circle.classList.remove('bg-primary', 'text-white', 'border-primary', 'bg-green-500', 'border-green-500');
+                    circle.classList.add('bg-white', 'text-gray-400', 'border-gray-300');
+                    circle.innerHTML = i;
+                    text.classList.remove('text-primary', 'text-green-500');
+                    text.classList.add('text-gray-500');
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // Skill tab switching
+        function switchSkillTab(tab) {
+            document.querySelectorAll('.skill-tab').forEach(el => {
+                el.classList.remove('active', 'border-b-2', 'border-primary', 'text-primary');
+                el.classList.add('border-transparent', 'text-gray-500');
+            });
+            document.getElementById('skill-tab-' + tab).classList.add('active', 'border-b-2', 'border-primary', 'text-primary');
+            document.getElementById('skill-tab-' + tab).classList.remove('border-transparent', 'text-gray-500');
+        }
+
+        // Modal functions
+        function openSkillModal() {
+            document.getElementById('skill-modal').classList.remove('hidden');
+            currentModalStep = 1;
+            updateModalStepDisplay();
+            lucide.createIcons();
+        }
+
+        function closeSkillModal() {
+            document.getElementById('skill-modal').classList.add('hidden');
+        }
+
+        function nextModalStep() {
+            if (currentModalStep < 3) {
+                currentModalStep++;
+                updateModalStepDisplay();
+            }
+        }
+
+        function prevModalStep() {
+            if (currentModalStep > 1) {
+                currentModalStep--;
+                updateModalStepDisplay();
+            }
+        }
+
+        function updateModalStepDisplay() {
+            // Update step indicators
+            for (let i = 1; i <= 3; i++) {
+                const stepEl = document.getElementById('modal-step-' + i);
+                const stepText = document.getElementById('modal-step-' + i + '-text');
+                
+                if (i <= currentModalStep) {
+                    stepEl.classList.remove('bg-gray-200', 'text-gray-500');
+                    stepEl.classList.add('bg-primary', 'text-white');
+                    if (stepText) {
+                        stepText.classList.remove('text-gray-500');
+                        stepText.classList.add('text-primary');
+                    }
+                } else {
+                    stepEl.classList.remove('bg-primary', 'text-white');
+                    stepEl.classList.add('bg-gray-200', 'text-gray-500');
+                    if (stepText) {
+                        stepText.classList.remove('text-primary');
+                        stepText.classList.add('text-gray-500');
+                    }
+                }
+            }
+
+            // Show/hide content
+            document.querySelectorAll('.modal-step-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('modal-content-' + currentModalStep).classList.remove('hidden');
+
+            // Update buttons
+            const prevBtn = document.getElementById('modal-prev-btn');
+            const nextBtn = document.getElementById('modal-next-btn');
+            const createBtn = document.getElementById('modal-create-btn');
+
+            if (currentModalStep === 1) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+
+            if (currentModalStep === 3) {
+                nextBtn.classList.add('hidden');
+                createBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                createBtn.classList.add('hidden');
+            }
+
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
